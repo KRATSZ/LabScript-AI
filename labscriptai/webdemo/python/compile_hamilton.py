@@ -332,6 +332,12 @@ def compile_text(raw_text: str, family: str = "vantage") -> dict[str, Any]:
 
 
 def main() -> int:
+    # The result JSON carries non-ASCII (→, ≥). A Windows console defaults to cp1252,
+    # where printing it raises UnicodeEncodeError and the caller gets an empty stdout.
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):  # pragma: no cover - non-reconfigurable stream
+        pass
     family = parse_family(sys.argv)
     try:
         result = compile_text(sys.stdin.read(), family)
