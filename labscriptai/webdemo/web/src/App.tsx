@@ -243,7 +243,6 @@ export function App() {
                   session.phase,
                   status,
                   canWatch,
-                  planBackend,
                   session.checks,
                   session.intake_done,
                   Boolean(session.sop?.trim()),

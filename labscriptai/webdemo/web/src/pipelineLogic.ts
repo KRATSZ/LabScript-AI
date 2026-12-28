@@ -57,7 +57,6 @@ export function phaseLabel(
   phase: string,
   status: CheckStatus | null | undefined,
   canWatch: boolean,
-  planBackend = false,
   checks?: ChecksResult | null,
   intakeDone?: boolean,
   hasSop?: boolean,

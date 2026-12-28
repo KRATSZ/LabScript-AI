@@ -143,26 +143,24 @@ describe("pipelineStates", () => {
 
 describe("phaseLabel", () => {
   it("maps three check states and leaves pre-check phases alone", () => {
-    assert.equal(phaseLabel("ready", "pass", true, false), "Ready to watch");
-    assert.equal(phaseLabel("ready", "pass", true, false, undefined, undefined, undefined, false, true), "In progress");
-    assert.equal(phaseLabel("ready", "pass", false, false), "Checks passed");
-    assert.equal(phaseLabel("ready", "pass", false, true), "Checks passed");
+    assert.equal(phaseLabel("ready", "pass", true), "Ready to watch");
+    assert.equal(phaseLabel("ready", "pass", true, undefined, undefined, undefined, false, true), "In progress");
+    assert.equal(phaseLabel("ready", "pass", false), "Checks passed");
     assert.equal(
-      phaseLabel("ready", "pass", false, true, undefined, undefined, undefined, true),
+      phaseLabel("ready", "pass", false, undefined, undefined, undefined, true),
       "Ready to watch"
     );
-    assert.equal(phaseLabel("ready", "fail", false, false), "Checks failed");
-    assert.equal(phaseLabel("ready", "fail", false, true), "Checks failed");
-    assert.equal(phaseLabel("ready", "unevaluable", false, false), "Cannot verify");
-    assert.equal(phaseLabel("need_hw_slots", null, false, false), "Missing deck details");
-    assert.equal(phaseLabel("ready", null, false, false), "In progress");
-    assert.equal(phaseLabel("ready", null, false, false, null, false, false), "Quick check");
-    assert.equal(phaseLabel("need_robot", null, false, false), "Which robot — OT-2, Flex, Hamilton STAR, Hamilton Vantage, or Tecan Fluent?");
+    assert.equal(phaseLabel("ready", "fail", false), "Checks failed");
+    assert.equal(phaseLabel("ready", "unevaluable", false), "Cannot verify");
+    assert.equal(phaseLabel("need_hw_slots", null, false), "Missing deck details");
+    assert.equal(phaseLabel("ready", null, false), "In progress");
+    assert.equal(phaseLabel("ready", null, false, null, false, false), "Quick check");
+    assert.equal(phaseLabel("need_robot", null, false), "Which robot — OT-2, Flex, Hamilton STAR, Hamilton Vantage, or Tecan Fluent?");
   });
 
   it("unevaluable header uses the checks consequence, not a frontend invention", () => {
     assert.equal(
-      phaseLabel("ready", "unevaluable", false, true, unevalChecks),
+      phaseLabel("ready", "unevaluable", false, unevalChecks),
       "Cannot verify: the Hamilton/Tecan simulator is not installed, so only partial checks ran."
     );
     assert.equal(unevalDetail(unevalChecks), unevalChecks.consequences[0]);
@@ -208,10 +206,10 @@ describe("robot switch snapshot", () => {
     assert.equal(ham.code, "");
     assert.equal(ham.analyze, null);
     assert.notEqual(ot.sop, ham.sop);
-    assert.equal(phaseLabel(ot.phase, ot.checks?.status, true, false), "Ready to watch");
-    assert.equal(phaseLabel(ham.phase, ham.checks?.status, false, true), "Checks passed");
+    assert.equal(phaseLabel(ot.phase, ot.checks?.status, true), "Ready to watch");
+    assert.equal(phaseLabel(ham.phase, ham.checks?.status, false), "Checks passed");
     assert.equal(
-      phaseLabel(ham.phase, ham.checks?.status, false, true, undefined, undefined, undefined, true),
+      phaseLabel(ham.phase, ham.checks?.status, false, undefined, undefined, undefined, true),
       "Ready to watch"
     );
     assert.deepEqual(pipelineStates(ham, null).slice(0, 3), ["ok", "ok", "ok"]);
