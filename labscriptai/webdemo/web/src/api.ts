@@ -13,21 +13,25 @@ export interface StreamHandlers {
 }
 
 function consumeFrames(buffer: string, onEvent: (event: string, data: unknown) => void): string {
-  const frames = buffer.split("\n\n");
+  // A CRLF pair can straddle two chunks, so normalize only after buffering.
+  const frames = buffer.replace(/\r\n/g, "\n").split("\n\n");
   const rest = frames.pop() ?? "";
   for (const frame of frames) {
     let event = "message";
-    let data = "";
+    const dataLines: string[] = [];
     for (const line of frame.split("\n")) {
       if (line.startsWith("event:")) event = line.slice(6).trim();
-      if (line.startsWith("data:")) data += line.slice(5).trim();
+      if (line.startsWith("data:")) dataLines.push(line.slice(5).replace(/^ /, ""));
     }
+    const data = dataLines.join("\n");
     if (!data) continue;
+    let payload: unknown;
     try {
-      onEvent(event, JSON.parse(data));
+      payload = JSON.parse(data);
     } catch {
-      onEvent(event, data);
+      payload = data;
     }
+    onEvent(event, payload);
   }
   return rest;
 }
@@ -74,6 +78,7 @@ export async function streamChat(
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  let finished = false;
   const onEvent = (event: string, data: unknown) => {
     const rec = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
     if (event === "thinking") {
@@ -92,15 +97,16 @@ export async function streamChat(
       handlers.onAnimation?.(rec.allowed === true);
     } else if (event === "error") {
       handlers.onError(String(rec.message || "error"));
-    } else if (event === "done") {
+    } else if (event === "done" && !finished) {
+      finished = true;
       handlers.onDone();
     }
   };
   while (true) {
     const { done, value } = await reader.read();
     if (done) {
-      consumeFrames(buffer + "\n\n", onEvent);
-      handlers.onDone();
+      consumeFrames(buffer + decoder.decode() + "\n\n", onEvent);
+      if (!finished) handlers.onDone();
       break;
     }
     buffer = consumeFrames(buffer + decoder.decode(value, { stream: true }), onEvent);

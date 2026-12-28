@@ -2,8 +2,6 @@
   --primary: #2563eb;
   --primary-dark: #1d4ed8;
   --primary-soft: #eff6ff;
-  --secondary: #2563eb;
-  --accent: #2563eb;
   --bg: #f4f5f7;
   --paper: #ffffff;
   --stage: #e8eaee;
@@ -14,8 +12,6 @@
   --success: #047857;
   --warn: #b45309;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --elevate: none;
-  --elevate-soft: none;
   --radius: 10px;
   --focus: rgba(37, 99, 235, 0.28);
   --chat-pct: 38%;
@@ -192,7 +188,6 @@ body {
   color: var(--muted);
 }
 .stage-tab.selected .stage-tab-count { color: var(--primary-dark); }
-.traj-time { color: var(--muted); font-variant-numeric: tabular-nums; }
 .demo-health { margin-top: 0; font-size: 11px; letter-spacing: 0.01em; color: var(--muted); }
 .stage-body {
   flex: 1;
@@ -1229,7 +1224,6 @@ body {
   border-color: var(--primary);
 }
 .row { display: flex; gap: 8px; align-items: center; }
-.file-pick { position: relative; }
 .file-label {
   display: inline-flex;
   align-items: center;

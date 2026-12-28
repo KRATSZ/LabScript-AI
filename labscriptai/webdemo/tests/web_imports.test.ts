@@ -28,6 +28,12 @@ describe("AnimationOverlay code-split", () => {
     assert.doesNotMatch(src, /from ["']\.\/AnimationOverlay["']/);
   });
 
+  it("loads the visualization image catalog only on demand", () => {
+    const src = readFileSync(path.join(webSrc, "OtDeckReplay.tsx"), "utf8");
+    assert.match(src, /import\("@opentrons\/protocol-visualization"\)/);
+    assert.doesNotMatch(src, /^import (?!type )[^\n]* from "@opentrons\/protocol-visualization"/m);
+  });
+
   it("App Suspense fallback uses OverlayChrome Close and backdrop", () => {
     const src = readFileSync(path.join(webSrc, "App.tsx"), "utf8");
     assert.match(src, /from ["']\.\/OverlayChrome["']/);

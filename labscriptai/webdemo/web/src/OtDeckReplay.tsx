@@ -1,13 +1,17 @@
-import { Component, type ErrorInfo, type ReactNode, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
-import {
-  ProtocolVisualization,
-  type ProtocolAnalysisOutput,
-} from "@opentrons/protocol-visualization";
+import { Component, lazy, Suspense, type ErrorInfo, type ReactNode, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import type { ProtocolAnalysisOutput } from "@opentrons/protocol-visualization";
+import { useLang } from "./LangContext";
 import "@opentrons/components/styles/global";
 import "@opentrons/protocol-visualization/styles";
 import { analysisResetKey, padAnalysisForAnimator } from "./analysis";
 import { PHONE_LAYOUT_QUERY, syncPhoneDeckSvg } from "./deckSvgFit";
 import { FlexReplayTicks } from "./FlexReplayTicks";
+
+// The player bundles its image catalog. Fetch it only when a replay is shown.
+const ProtocolVisualization = lazy(async () => {
+  const { ProtocolVisualization } = await import("@opentrons/protocol-visualization");
+  return { default: ProtocolVisualization };
+});
 
 class AnimatorGuard extends Component<
   { children: ReactNode; resetKey: string },
@@ -81,6 +85,7 @@ export function OtDeckReplay({
   protocolName?: string;
   appType?: "web" | "desktop";
 }) {
+  const { t } = useLang();
   const analysis = useMemo(() => {
     if (!analyze) return null;
     return padAnalysisForAnimator(analyze, robot) as unknown as ProtocolAnalysisOutput;
@@ -101,12 +106,14 @@ export function OtDeckReplay({
     >
       <PhoneDeckSvgFit hostRef={hostRef} />
       <AnimatorGuard resetKey={resetKey}>
-        <ProtocolVisualization
-          analysis={analysis}
-          groupedCommands={null}
-          protocolDisplayName={protocolName || "Opentrons protocol"}
-          appType={appType}
-        />
+        <Suspense fallback={<p className="file" role="status">{t("Opening…")}</p>}>
+          <ProtocolVisualization
+            analysis={analysis}
+            groupedCommands={null}
+            protocolDisplayName={protocolName || "Opentrons protocol"}
+            appType={appType}
+          />
+        </Suspense>
       </AnimatorGuard>
       {robot === "Flex" ? <FlexReplayTicks hostRef={hostRef} /> : null}
     </div>
